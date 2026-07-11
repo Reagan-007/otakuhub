@@ -1,7 +1,10 @@
 const ANILIST_URL = "https://graphql.anilist.co";
 
 
-async function anilistRequest(query: string, variables = {}) {
+async function anilistRequest(
+  query: string,
+  variables = {}
+) {
 
   try {
 
@@ -19,7 +22,10 @@ async function anilistRequest(query: string, variables = {}) {
           variables,
         }),
 
-        cache: "no-store",
+        next: {
+          revalidate: 3600,
+        },
+
       }
     );
 
@@ -42,12 +48,14 @@ async function anilistRequest(query: string, variables = {}) {
     return data.data;
 
 
-  } catch (error) {
+  } catch(error) {
+
 
     console.log(
       "AniList Failed:",
       error
     );
+
 
     return null;
 
@@ -61,45 +69,35 @@ async function anilistRequest(query: string, variables = {}) {
 
 const MEDIA_FIELDS = `
 
+id
+
+title {
+  romaji
+  english
+}
+
+coverImage {
+  large
+}
+
+description
+
+episodes
+
+status
+
+genres
+
+averageScore
+
+popularity
+
+seasonYear
+
+trailer {
   id
-
-
-  title {
-    romaji
-    english
-  }
-
-
-  coverImage {
-    large
-  }
-
-
-  description
-
-
-  episodes
-
-
-  status
-
-
-  genres
-
-
-  averageScore
-
-
-  popularity
-
-
-  seasonYear
-
-
-  trailer {
-    id
-    site
-  }
+  site
+}
 
 `;
 
@@ -108,41 +106,48 @@ const MEDIA_FIELDS = `
 
 
 
-export async function searchAnime(query: string) {
 
 
-  const gql = `
 
-    query ($search: String) {
-
-      Page(perPage: 20) {
-
-        media(
-          search: $search
-          type: ANIME
-          sort: SEARCH_MATCH
-        ) {
-
-          ${MEDIA_FIELDS}
-
-        }
-
-      }
-
-    }
-
-  `;
+export async function searchAnime(
+  query:string
+){
 
 
-  const data = await anilistRequest(
-    gql,
-    {
-      search: query,
-    }
-  );
+const gql = `
+
+query ($search:String){
+
+Page(perPage:20){
+
+media(
+search:$search
+type:ANIME
+sort:SEARCH_MATCH
+){
+
+${MEDIA_FIELDS}
+
+}
+
+}
+
+}
+
+`;
 
 
-  return data?.Page?.media || [];
+
+const data = await anilistRequest(
+gql,
+{
+search:query
+}
+);
+
+
+
+return data?.Page?.media || [];
 
 }
 
@@ -154,35 +159,36 @@ export async function searchAnime(query: string) {
 
 
 
-export async function getTopAnime() {
+export async function getTopAnime(){
 
 
-  const gql = `
+const gql = `
 
-    query {
+query {
 
-      Page(perPage: 20) {
+Page(perPage:20){
 
-        media(
-          type: ANIME
-          sort: POPULARITY_DESC
-        ) {
+media(
+type:ANIME
+sort:POPULARITY_DESC
+){
 
-          ${MEDIA_FIELDS}
+${MEDIA_FIELDS}
 
-        }
+}
 
-      }
+}
 
-    }
+}
 
-  `;
-
-
-  const data = await anilistRequest(gql);
+`;
 
 
-  return data?.Page?.media || [];
+
+const data = await anilistRequest(gql);
+
+
+return data?.Page?.media || [];
 
 }
 
@@ -194,35 +200,36 @@ export async function getTopAnime() {
 
 
 
-export async function getTopRatedAnime() {
+export async function getTopRatedAnime(){
 
 
-  const gql = `
+const gql = `
 
-    query {
+query {
 
-      Page(perPage: 20) {
+Page(perPage:20){
 
-        media(
-          type: ANIME
-          sort: SCORE_DESC
-        ) {
+media(
+type:ANIME
+sort:SCORE_DESC
+){
 
-          ${MEDIA_FIELDS}
+${MEDIA_FIELDS}
 
-        }
+}
 
-      }
+}
 
-    }
+}
 
-  `;
-
-
-  const data = await anilistRequest(gql);
+`;
 
 
-  return data?.Page?.media || [];
+
+const data = await anilistRequest(gql);
+
+
+return data?.Page?.media || [];
 
 }
 
@@ -234,36 +241,37 @@ export async function getTopRatedAnime() {
 
 
 
-export async function getOngoingAnime() {
+export async function getOngoingAnime(){
 
 
-  const gql = `
+const gql = `
 
-    query {
+query {
 
-      Page(perPage: 20) {
+Page(perPage:20){
 
-        media(
-          type: ANIME
-          status: RELEASING
-          sort: TRENDING_DESC
-        ) {
+media(
+type:ANIME
+status:RELEASING
+sort:TRENDING_DESC
+){
 
-          ${MEDIA_FIELDS}
+${MEDIA_FIELDS}
 
-        }
+}
 
-      }
+}
 
-    }
+}
 
-  `;
-
-
-  const data = await anilistRequest(gql);
+`;
 
 
-  return data?.Page?.media || [];
+
+const data = await anilistRequest(gql);
+
+
+return data?.Page?.media || [];
 
 }
 
@@ -274,53 +282,45 @@ export async function getOngoingAnime() {
 
 
 
-
-// Get anime by genre
 
 export async function getAnimeByGenre(
-  genre: string
-) {
+genre:string
+){
 
 
-  const gql = `
+const gql = `
 
-    query ($genre: String) {
+query($genre:String){
 
+Page(perPage:20){
 
-      Page(perPage: 20) {
+media(
+type:ANIME
+genre:$genre
+sort:POPULARITY_DESC
+){
 
+${MEDIA_FIELDS}
 
-        media(
-          type: ANIME
-          genre: $genre
-          sort: POPULARITY_DESC
-        ) {
+}
 
+}
 
-          ${MEDIA_FIELDS}
+}
 
-
-        }
-
-
-      }
-
-
-    }
-
-  `;
+`;
 
 
 
-  const data = await anilistRequest(
-    gql,
-    {
-      genre,
-    }
-  );
+const data = await anilistRequest(
+gql,
+{
+genre
+}
+);
 
 
 
-  return data?.Page?.media || [];
+return data?.Page?.media || [];
 
 }

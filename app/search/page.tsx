@@ -1,3 +1,5 @@
+export const dynamic = "force-dynamic";
+
 import AnimeCard from "@/components/AnimeCard";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
@@ -26,6 +28,7 @@ export default async function SearchPage({
 
 
 
+
   return (
 
     <main className="min-h-screen bg-black text-white p-8">
@@ -35,7 +38,12 @@ export default async function SearchPage({
 
 
 
-      <h1 className="text-4xl font-bold mt-8 text-purple-500">
+      <h1 className="
+        text-4xl
+        font-bold
+        mt-8
+        text-purple-500
+      ">
 
         Search Anime
 
@@ -44,9 +52,15 @@ export default async function SearchPage({
 
 
 
+
       <form
         action="/search"
-        className="mt-8 flex flex-wrap gap-3"
+        className="
+          mt-8
+          flex
+          flex-wrap
+          gap-3
+        "
       >
 
 
@@ -58,7 +72,14 @@ export default async function SearchPage({
 
           placeholder="Search anime..."
 
-          className="px-5 py-3 rounded-lg bg-white text-black w-80"
+          className="
+            px-5
+            py-3
+            rounded-lg
+            bg-white
+            text-black
+            w-80
+          "
 
         />
 
@@ -68,7 +89,13 @@ export default async function SearchPage({
 
           type="submit"
 
-          className="bg-purple-600 px-6 py-3 rounded-lg hover:bg-purple-700"
+          className="
+            bg-purple-600
+            px-6
+            py-3
+            rounded-lg
+            hover:bg-purple-700
+          "
 
         >
 
@@ -84,11 +111,13 @@ export default async function SearchPage({
 
 
 
+
       {q && (
 
         <h2 className="text-2xl mt-10">
 
-          Results for: 
+          Results for:
+
           <span className="text-purple-400">
             {" "}{q}
           </span>
@@ -102,10 +131,17 @@ export default async function SearchPage({
 
 
 
+
       {anime.length > 0 ? (
 
 
-        <div className="grid grid-cols-2 md:grid-cols-5 gap-6 mt-8">
+        <div className="
+          grid
+          grid-cols-2
+          md:grid-cols-5
+          gap-6
+          mt-8
+        ">
 
 
           {anime.map((item:any)=>(
@@ -129,7 +165,11 @@ export default async function SearchPage({
       ) : (
 
 
-        <p className="mt-10 text-gray-400 text-lg">
+        <p className="
+          mt-10
+          text-gray-400
+          text-lg
+        ">
 
           No anime found.
 
@@ -137,7 +177,6 @@ export default async function SearchPage({
 
 
       )}
-
 
 
 

@@ -1,3 +1,5 @@
+export const dynamic = "force-dynamic";
+
 import Footer from "@/components/Footer";
 import Navbar from "@/components/Navbar";
 import HeroSlider from "@/components/HeroSlider";
@@ -38,9 +40,8 @@ export default async function Home() {
         {/* Hero Banner */}
 
         <HeroSlider
-          animeList={anime.slice(0,5)}
+          animeList={anime.slice(0, 5)}
         />
-
 
 
 
@@ -53,8 +54,7 @@ export default async function Home() {
 
 
 
-
-        {/* Trending */}
+        {/* Trending Anime */}
 
         <AnimeRow
 
@@ -68,9 +68,7 @@ export default async function Home() {
 
 
 
-
-
-        {/* Top Rated */}
+        {/* Top Rated Anime */}
 
         <AnimeRow
 
@@ -79,9 +77,6 @@ export default async function Home() {
           animeList={topRatedAnime}
 
         />
-
-
-
 
 
 
@@ -96,8 +91,6 @@ export default async function Home() {
           animeList={ongoingAnime}
 
         />
-
-
 
 
 
