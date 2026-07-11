@@ -1,164 +1,140 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import Navbar from "@/components/Navbar";
-import Footer from "@/components/Footer";
 import Link from "next/link";
 
 
 export default function HistoryPage(){
 
-const [history,setHistory] = useState<any[]>([]);
+  const [history,setHistory] = useState<any[]>([]);
 
 
+  useEffect(()=>{
 
-useEffect(()=>{
+    const saved =
+      JSON.parse(
+        localStorage.getItem("watchHistory") || "[]"
+      );
 
-const saved =
-JSON.parse(
-localStorage.getItem("watchHistory") || "[]"
-);
 
+    setHistory(saved);
 
-setHistory(saved);
 
+  },[]);
 
-},[]);
 
 
+  return (
 
+    <main className="bg-black min-h-screen text-white p-8">
 
 
-return(
+      <h1 className="
+      text-4xl
+      font-bold
+      text-purple-500
+      mb-10
+      ">
 
-<main className="bg-black min-h-screen text-white p-8">
+        🕒 Watch History
 
+      </h1>
 
-<Navbar />
 
 
+      {
+        history.length === 0 ? (
 
-<h1 className="
-text-4xl
-font-bold
-text-purple-500
-mt-8
-">
+          <p className="text-gray-400 text-xl">
+            No watch history yet.
+          </p>
 
-🕒 Watch History
+        ) : (
 
-</h1>
 
+          <div className="
+          grid
+          grid-cols-2
+          md:grid-cols-5
+          gap-6
+          ">
 
 
+          {
+            history.map((anime:any)=>(
 
 
-{
-history.length === 0 ?
+              <Link
 
+              key={anime.id}
 
-<p className="
-text-gray-400
-mt-10
-">
+              href={`/watch/${anime.id}`}
 
-No watch history yet.
+              className="
+              bg-zinc-900
+              rounded-xl
+              overflow-hidden
+              hover:scale-105
+              transition
+              "
 
-</p>
+              >
 
 
-:
+                <img
 
+                src={anime.image}
 
-<div className="
-grid
-grid-cols-2
-md:grid-cols-5
-gap-6
-mt-10
-">
+                alt={anime.title}
 
+                className="
+                w-full
+                h-72
+                object-cover
+                "
 
-{
+                />
 
-history.map((anime:any)=>(
 
+                <div className="p-4">
 
-<Link
 
-href={`/watch/${anime.id}`}
+                  <h2 className="
+                  font-bold
+                  line-clamp-2
+                  ">
+                    {anime.title}
+                  </h2>
 
-key={anime.id}
 
-className="
-bg-zinc-900
-rounded-xl
-overflow-hidden
-hover:scale-105
-transition
-"
+                  <p className="
+                  text-gray-400
+                  mt-2
+                  ">
+                    Episode {anime.episode}
+                  </p>
 
->
 
+                </div>
 
-<img
 
-src={anime.image}
+              </Link>
 
-className="
-w-full
-h-72
-object-cover
-"
 
-/>
+            ))
+          }
 
 
-<div className="p-4">
+          </div>
 
 
-<h2 className="font-bold">
+        )
+      }
 
-{anime.title}
 
-</h2>
 
+    </main>
 
-<p className="text-gray-400">
-
-Episode {anime.episode}
-
-</p>
-
-
-</div>
-
-
-</Link>
-
-
-))
-
-
-}
-
-
-
-</div>
-
-
-}
-
-
-
-
-<Footer />
-
-
-</main>
-
-
-);
-
+  );
 
 }
