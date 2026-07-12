@@ -38,15 +38,6 @@ status
 genres
 
 
-trailer{
-
-id
-
-site
-
-}
-
-
 }
 
 }
@@ -134,9 +125,10 @@ const anime=await getAnime(id);
 
 if(!anime){
 
+
 return(
 
-<main className="min-h-screen bg-black text-white p-8">
+<main className="bg-black min-h-screen text-white p-8">
 
 <h1 className="text-3xl font-bold">
 
@@ -147,6 +139,7 @@ Anime not found 😢
 </main>
 
 );
+
 
 }
 
@@ -164,7 +157,7 @@ anime.title.romaji;
 return(
 
 
-<main className="min-h-screen bg-black text-white p-8">
+<main className="bg-black min-h-screen text-white p-8">
 
 
 
@@ -183,8 +176,6 @@ className="text-purple-400"
 
 
 
-
-{/* Anime Header */}
 
 
 
@@ -226,7 +217,6 @@ font-bold
 {title}
 
 </h1>
-
 
 
 
@@ -295,7 +285,6 @@ text-sm
 </div>
 
 
-
 </div>
 
 
@@ -303,9 +292,6 @@ text-sm
 
 
 
-
-
-{/* VIDEO PLAYER */}
 
 
 
@@ -328,17 +314,14 @@ Watch {title}
 
 <VideoPlayer
 
-title={title}
-
-episodes={anime.episodes || 12}
-
-trailerId={anime.trailer?.id}
-
 animeId={anime.id}
+
+title={title}
 
 image={anime.coverImage.large}
 
 />
+
 
 
 

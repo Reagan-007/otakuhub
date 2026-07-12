@@ -1,54 +1,63 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { videos } from "@/lib/videos";
 
 
 export default function VideoPlayer({
 
-  title,
-  episodes,
-  trailerId,
-  animeId,
-  image,
+ animeId,
+ title,
+ image
 
 }:{
 
-  title:string;
-  episodes:number;
-  trailerId?:string;
-  animeId:number;
-  image:string;
+ animeId:number;
+ title:string;
+ image:string;
 
 }){
 
 
-const [currentEpisode,setCurrentEpisode] = useState(1);
+const animeVideos:any = videos[animeId as keyof typeof videos];
+
+
+const [episode,setEpisode] = useState(1);
+
+
+const currentVideo =
+animeVideos?.episodes.find(
+(item:any)=>item.episode === episode
+);
 
 
 
-// LOAD SAVED EPISODE
+
+
+// LOAD HISTORY
 
 useEffect(()=>{
 
 
-const history = JSON.parse(
+const history =
+JSON.parse(
 localStorage.getItem("watchHistory") || "[]"
 );
 
 
 
-const savedAnime = history.find(
+const saved =
+history.find(
 (item:any)=>item.id === animeId
 );
 
 
 
-if(savedAnime){
+if(saved){
 
-setCurrentEpisode(savedAnime.episode);
+setEpisode(saved.episode);
 
 }
-
 
 
 },[animeId]);
@@ -59,40 +68,41 @@ setCurrentEpisode(savedAnime.episode);
 
 
 
-// SAVE WATCH HISTORY
+// SAVE HISTORY
 
 useEffect(()=>{
 
 
-const oldHistory = JSON.parse(
+if(!animeVideos) return;
 
+
+
+const history =
+JSON.parse(
 localStorage.getItem("watchHistory") || "[]"
-
 );
 
 
 
-const watchData = {
+const data = {
 
-id: animeId,
+id:animeId,
 
 title,
 
 image,
 
-episode: currentEpisode,
-
-episodes,
+episode
 
 };
 
 
 
-const updatedHistory = [
+const updated = [
 
-watchData,
+data,
 
-...oldHistory.filter(
+...history.filter(
 (item:any)=>item.id !== animeId
 )
 
@@ -105,7 +115,7 @@ localStorage.setItem(
 "watchHistory",
 
 JSON.stringify(
-updatedHistory.slice(0,10)
+updated.slice(0,10)
 )
 
 );
@@ -113,13 +123,39 @@ updatedHistory.slice(0,10)
 
 
 },[
-currentEpisode,
+episode,
 animeId,
 title,
-image,
-episodes
+image
 ]);
 
+
+
+
+
+
+
+
+if(!animeVideos){
+
+
+return (
+
+<div className="bg-zinc-900 p-10 rounded-xl">
+
+<h2 className="text-xl">
+
+No video available yet
+
+</h2>
+
+
+</div>
+
+);
+
+
+}
 
 
 
@@ -129,87 +165,59 @@ episodes
 return(
 
 
-<div className="grid md:grid-cols-4 gap-6">
+<div className="
+grid
+md:grid-cols-4
+gap-6
+">
 
 
 
-{/* VIDEO PLAYER */}
+{/* VIDEO */}
 
 
-<div className="md:col-span-3">
+<div className="
+md:col-span-3
+">
 
 
-<div
+<video
+
+key={currentVideo.url}
+
+controls
+
+autoPlay
 
 className="
-bg-black
+w-full
 rounded-xl
-overflow-hidden
+bg-black
 aspect-video
-border
-border-zinc-800
 "
-
 
 >
 
 
-{
+<source
 
+src={currentVideo.url}
 
-trailerId ? (
-
-
-<iframe
-
-src={`https://www.youtube.com/embed/${trailerId}`}
-
-title={title}
-
-className="
-w-full
-h-full
-"
-
-allowFullScreen
+type="video/mp4"
 
 />
 
 
-)
+</video>
 
 
-:
 
 
-(
-
-
-<div
-
-className="
-h-full
-flex
-items-center
-justify-center
-text-center
-"
-
-
->
-
-
-<div>
-
-
-<div className="text-6xl">
-
-▶
-
-</div>
-
-
-<h2 className="text-xl mt-4">
+<h2 className="
+text-2xl
+font-bold
+mt-4
+">
 
 {title}
 
@@ -218,22 +226,11 @@ text-center
 
 <p className="text-gray-400">
 
-Episode {currentEpisode}
+Episode {episode}
 
 </p>
 
 
-</div>
-
-
-</div>
-
-
-)
-
-
-}
-
 
 </div>
 
@@ -243,105 +240,15 @@ Episode {currentEpisode}
 
 
 
-{/* NEXT PREVIOUS */}
+
+{/* EPISODES */}
 
 
-<div
-
-className="
-mt-4
+<div className="
 bg-zinc-900
-p-4
+p-5
 rounded-xl
-flex
-gap-4
-"
-
-
->
-
-
-<button
-
-onClick={()=>setCurrentEpisode(
-
-Math.max(
-1,
-currentEpisode-1
-)
-
-)}
-
-className="
-bg-zinc-700
-px-5
-py-2
-rounded-lg
-"
-
->
-
-⬅ Previous
-
-</button>
-
-
-
-
-
-<button
-
-onClick={()=>setCurrentEpisode(
-
-Math.min(
-episodes,
-currentEpisode+1
-)
-
-)}
-
-className="
-bg-purple-600
-px-5
-py-2
-rounded-lg
-"
-
->
-
-Next ➡
-
-</button>
-
-
-
-</div>
-
-
-
-</div>
-
-
-
-
-
-
-
-
-
-{/* EPISODE LIST */}
-
-
-<div
-
-className="
-bg-zinc-900
-rounded-xl
-p-4
-"
-
-
->
+">
 
 
 <h2 className="
@@ -356,49 +263,29 @@ Episodes
 
 
 
-
-<div
-
-className="
-max-h-[450px]
-overflow-y-auto
-space-y-2
-"
-
-
->
+<div className="space-y-3">
 
 
 {
 
-Array.from({
-
-length:episodes || 12
-
-}).map((_,index)=>(
+animeVideos.episodes.map((item:any)=>(
 
 
 <button
 
+key={item.episode}
 
-key={index}
-
-
-onClick={()=>setCurrentEpisode(index+1)}
-
-
+onClick={()=>setEpisode(item.episode)}
 
 className={`
 
 w-full
-text-left
-px-4
-py-3
+p-3
 rounded-lg
-
+text-left
 
 ${
-currentEpisode === index+1
+episode === item.episode
 
 ?
 
@@ -406,16 +293,17 @@ currentEpisode === index+1
 
 :
 
-"bg-zinc-800 hover:bg-purple-700"
+"bg-zinc-800"
 
 }
 
 `}
 
-
 >
 
-Episode {index+1}
+
+Episode {item.episode}
+
 
 </button>
 
@@ -431,7 +319,6 @@ Episode {index+1}
 
 
 </div>
-
 
 
 
